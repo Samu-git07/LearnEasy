@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kids Play & Learn — Local</title>
+  <style>
+    model-viewer {
+  background-color: gray !important;
+  border-radius: 16px;
+}
+
+    :root{--bg:#f7fbff;--card:#fff;--accent:#ff6b6b;--muted:#6b7280}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,#e8f7ff,#f7fbff);color:#0f172a}
+    header{display:flex;align-items:center;gap:16px;padding:18px 22px;background:transparent}
+    header h1{font-size:20px;margin:0}
+    nav{margin-left:auto;display:flex;gap:10px}
+    .btn{background:var(--card);padding:8px 12px;border-radius:10px;box-shadow:0 6px 14px rgba(16,24,40,.06);cursor:pointer;border:none}
+    main{padding:20px;max-width:1100px;margin:10px auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+
+    .card{background:var(--card);padding:14px;border-radius:14px;box-shadow:0 8px 20px rgba(16,24,40,.06)}
+    .card h2{margin:0 0 10px;font-size:18px}
+
+    #playArea{min-height:360px;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+
+    .memory-grid{display:grid;grid-template-columns:repeat(4,80px);gap:10px}
+    .card-tile{width:80px;height:80px;border-radius:10px;background:linear-gradient(180deg,#fff,#f3f7ff);display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;user-select:none;box-shadow:0 6px 12px rgba(2,6,23,.06)}
+    .card-tile.flipped{background:linear-gradient(180deg,#ffdede,#fff);}
+    .hidden{visibility:hidden}
+
+    .alphabet{display:flex;gap:12px;align-items:center;justify-content:center}
+    .letter{width:140px;height:140px;border-radius:16px;background:linear-gradient(180deg,#fff,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(16,24,40,.06)}
+    .letter .big{font-size:56px;font-weight:700}
+    .letter .word{font-size:16px;color:var(--muted);margin-top:6px}
+
+    footer{padding:16px;text-align:center;color:var(--muted)}
+
+    @media (max-width:520px){.memory-grid{grid-template-columns:repeat(2,80px)}.letter{width:110px;height:110px}}
+  </style>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+</head>
+<body>
+  <header>
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='42' height='42'><rect rx='8' width='42' height='42' fill='%23ff6b6b'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='20' fill='white' font-family='Arial'>K</text></svg>" alt="logo" style="width:48px;height:48px;border-radius:8px;box-shadow:0 6px 12px rgba(16,24,40,.06)">
+    <h1>Kids: Play & Learn (Local)</h1>
+    <nav>
+      <button class="btn" onclick="showSection('play')">Play</button>
+      <button class="btn" onclick="showSection('learn')">Learn</button>
+      <button class="btn" onclick="showSection('gallery')">3D Gallery</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="model-card">
+  <model-viewer id="carrotModel" src="Carrot7.glb" alt="3D Carrot"
+    camera-controls ar shadow-intensity="1" exposure="1.2"
+    style="width: 100%; height: 300px; background: #f9f9f9; border-radius: 16px;">
+  </model-viewer>
+  
+  <button onclick="rotateModel('carrotModel')">Rotate Carrot</button>
+</div>
+
+<audio id="rotateSound" src="rotate-sound.mp3"></audio>
+
+<script>
+function rotateModel(modelId) {
+  const model = document.getElementById(modelId);
+  const sound = document.getElementById("rotateSound");
+
+  let angle = 0;
+  sound.play(); // play sound when rotating
+  
+  // Rotate smoothly for 3 seconds
+  const interval = setInterval(() => {
+    angle += 5;
+    model.cameraOrbit = angle + "deg 75deg auto";
+  }, 100);
+
+  setTimeout(() => clearInterval(interval), 3000);
+}
+</script>
+
+    <div id="play" class="card section">
+      <h2>Play — Memory Match</h2>
+      <div id="playArea" class="card">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">
+          <button class="btn" id="startMemory">Start New Game</button>
+          <div style="margin-left:auto;color:var(--muted)">Moves: <span id="moves">0</span></div>
+        </div>
+        <div id="memory" class="memory-grid"></div>
+      </div>
+    </div>
+
+    <div id="learn" class="card section" style="display:none;margin-top:18px">
+      <h2>Learn — Alphabet Carousel</h2>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px">
+        <button class="btn" id="prevLetter">◀</button>
+        <div class="alphabet">
+          <div class="letter" id="letterCard"><div class="big">A</div><div class="word">Apple</div></div>
+        </div>
+        <button class="btn" id="nextLetter">▶</button>
+      </div>
+      <div style="text-align:center;color:var(--muted)">Tap the big letter to hear the pronunciation</div>
+    </div>
+
+    <div id="gallery" class="card section" style="display:none;margin-top:18px">
+      <h2>3D Gallery — Interactive Models</h2>
+      
+      <model-viewer src="2rooster.gltf" alt="Rooster" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;"></model-viewer>
+      <model-viewer src="chocobar1.gltf" alt="Choco Bar" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="crow.gltf" alt="Crow" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="new_rabbit.gltf" alt="Rabbit" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="new_horse.gltf" alt="Horse" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="school_supplies.gltf" alt="School Supplies" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="rocket.gltf" alt="Rocket" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="chalk3.glb" alt="Chalk" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+      <model-viewer src="Carrot7.glb" alt="Carrot" camera-controls auto-rotate ar style="width:100%;height:400px;background:#f9f9f9;border-radius:16px;margin-top:20px;"></model-viewer>
+    </div>
+
+  </main>
+
+  <footer>Save this file and open it via a local server. Place all your .gltf/.glb files in the same folder as this HTML.</footer>
+
+  <script>
+    function showSection(id){document.querySelectorAll('.section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block'}
+
+    const symbols = ['🍎','🐶','🚗','🌟','🍓','⚽','🎵','🐱'];
+    let memoryState = {cards:[],first:null,second:null,lock:false,moves:0,matches:0}
+    const memoryElem = document.getElementById('memory');
+    const movesElem = document.getElementById('moves');
+
+    function startMemory(){
+      const deck = symbols.concat(symbols).sort(()=>Math.random()-0.5);
+      memoryState = {cards:deck.map((s,i)=>({sym:s,id:i,flipped:false,found:false})),first:null,second:null,lock:false,moves:0,matches:0}
+      renderMemory()
+    }
+    function renderMemory(){
+      memoryElem.innerHTML='';
+      memoryState.cards.forEach((c,idx)=>{
+        const d = document.createElement('div');d.className='card-tile'+(c.flipped||c.found? ' flipped':'');d.textContent=(c.flipped||c.found)?c.sym:'';d.onclick=()=>flipCard(idx);memoryElem.appendChild(d)
+      });movesElem.textContent=memoryState.moves
+    }
+    function flipCard(idx){if(memoryState.lock) return; const c=memoryState.cards[idx]; if(c.found||c.flipped) return; c.flipped=true; if(memoryState.first===null){memoryState.first=idx;renderMemory();return} memoryState.second=idx;memoryState.moves++;memoryState.lock=true;renderMemory();setTimeout(checkMatch,700)}
+    function checkMatch(){const a=memoryState.cards[memoryState.first],b=memoryState.cards[memoryState.second];if(a.sym===b.sym){a.found=b.found=true;memoryState.matches+=1}else{a.flipped=b.flipped=false}memoryState.first=memoryState.second=null;memoryState.lock=false;renderMemory();if(memoryState.matches===symbols.length){setTimeout(()=>alert('Great job! You matched all pairs!'),200)} }
+    document.getElementById('startMemory').addEventListener('click',startMemory);
+    startMemory();
+
+    const alphabet = [ ['A','Apple'],['B','Ball'],['C','Cat'],['D','Dog'],['E','Egg'],['F','Fish'],['G','Grapes'],['H','Hat'] ];
+    let letterIndex=0;const letterCard=document.getElementById('letterCard');
+    function showLetter(i){i=(i+alphabet.length)%alphabet.length;letterIndex=i;letterCard.querySelector('.big').textContent=alphabet[i][0];letterCard.querySelector('.word').textContent=alphabet[i][1]}
+    document.getElementById('prevLetter').addEventListener('click',()=>showLetter(letterIndex-1));
+    document.getElementById('nextLetter').addEventListener('click',()=>showLetter(letterIndex+1));
+    letterCard.addEventListener('click',()=>{const utter=new SpeechSynthesisUtterance(alphabet[letterIndex][0] + ' for ' + alphabet[letterIndex][1]);speechSynthesis.speak(utter)})
+    showLetter(0);
+
+    window.addEventListener('keydown',e=>{if(e.key==='1') showSection('play'); if(e.key==='2') showSection('learn'); if(e.key==='3') showSection('gallery')})
+  </script>
+</body>
+</html>

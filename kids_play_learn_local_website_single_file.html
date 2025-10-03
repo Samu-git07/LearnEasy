@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kids Play & Learn — Local</title>
+  <style>
+    :root{--bg:#f7fbff;--card:#fff;--accent:#ff6b6b;--muted:#6b7280}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:linear-gradient(180deg,#e8f7ff,#f7fbff);color:#0f172a}
+    header{display:flex;align-items:center;gap:16px;padding:18px 22px;background:transparent}
+    header h1{font-size:20px;margin:0}
+    nav{margin-left:auto;display:flex;gap:10px}
+    .btn{background:var(--card);padding:8px 12px;border-radius:10px;box-shadow:0 6px 14px rgba(16,24,40,.06);cursor:pointer;border:none}
+    main{padding:20px;max-width:1100px;margin:10px auto}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+
+    /* Card style */
+    .card{background:var(--card);padding:14px;border-radius:14px;box-shadow:0 8px 20px rgba(16,24,40,.06)}
+    .card h2{margin:0 0 10px;font-size:18px}
+
+    /* Big playground area */
+    #playArea{min-height:360px;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+
+    /* Memory game */
+    .memory-grid{display:grid;grid-template-columns:repeat(4,80px);gap:10px}
+    .card-tile{width:80px;height:80px;border-radius:10px;background:linear-gradient(180deg,#fff,#f3f7ff);display:flex;align-items:center;justify-content:center;font-size:34px;cursor:pointer;user-select:none;box-shadow:0 6px 12px rgba(2,6,23,.06)}
+    .card-tile.flipped{background:linear-gradient(180deg,#ffdede,#fff);}
+    .hidden{visibility:hidden}
+
+    /* Alphabet carousel */
+    .alphabet{display:flex;gap:12px;align-items:center;justify-content:center}
+    .letter{width:140px;height:140px;border-radius:16px;background:linear-gradient(180deg,#fff,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(16,24,40,.06)}
+    .letter .big{font-size:56px;font-weight:700}
+    .letter .word{font-size:16px;color:var(--muted);margin-top:6px}
+
+    /* 3D cube gallery using CSS transforms */
+    .stage{perspective:900px;height:260px;display:flex;align-items:center;justify-content:center}
+    .cube{width:160px;height:160px;position:relative;transform-style:preserve-3d;animation:spin 8s linear infinite}
+    .face{position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:28px}
+    .front{transform:translateZ(80px);background:linear-gradient(180deg,#ffdede,#ffefef)}
+    .back{transform:rotateY(180deg) translateZ(80px);background:linear-gradient(180deg,#e6f7ff,#dff7ff)}
+    .right{transform:rotateY(90deg) translateZ(80px);background:linear-gradient(180deg,#fff6e6,#fff9f0)}
+    .left{transform:rotateY(-90deg) translateZ(80px);background:linear-gradient(180deg,#eafdea,#eaffef)}
+    .top{transform:rotateX(90deg) translateZ(80px);background:linear-gradient(180deg,#f0e8ff,#f7f0ff)}
+    .bottom{transform:rotateX(-90deg) translateZ(80px);background:linear-gradient(180deg,#fffbe6,#fffdf0)}
+    @keyframes spin{from{transform:rotateX(-12deg) rotateY(0)}to{transform:rotateX(-12deg) rotateY(360deg)}}
+
+    footer{padding:16px;text-align:center;color:var(--muted)}
+
+    /* Responsive tweaks */
+    @media (max-width:520px){.memory-grid{grid-template-columns:repeat(2,80px)}.letter{width:110px;height:110px}}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='42' height='42'><rect rx='8' width='42' height='42' fill='%23ff6b6b'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='20' fill='white' font-family='Arial'>K</text></svg>" alt="logo" style="width:48px;height:48px;border-radius:8px;box-shadow:0 6px 12px rgba(16,24,40,.06)">
+    <h1>Kids: Play & Learn (Local)</h1>
+    <nav>
+      <button class="btn" onclick="showSection('play')">Play</button>
+      <button class="btn" onclick="showSection('learn')">Learn</button>
+      <button class="btn" onclick="showSection('gallery')">3D Gallery</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="play" class="card section">
+      <h2>Play — Memory Match</h2>
+      <div id="playArea" class="card">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:6px">
+          <button class="btn" id="startMemory">Start New Game</button>
+          <div style="margin-left:auto;color:var(--muted)">Moves: <span id="moves">0</span></div>
+        </div>
+        <div id="memory" class="memory-grid"></div>
+      </div>
+    </div>
+
+    <div id="learn" class="card section" style="display:none;margin-top:18px">
+      <h2>Learn — Alphabet Carousel</h2>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:10px">
+        <button class="btn" id="prevLetter">◀</button>
+        <div class="alphabet">
+          <div class="letter" id="letterCard"><div class="big">A</div><div class="word">Apple</div></div>
+        </div>
+        <button class="btn" id="nextLetter">▶</button>
+      </div>
+      <div style="text-align:center;color:var(--muted)">Tap the big letter to hear the pronunciation</div>
+    </div>
+
+    <div id="gallery" class="card section" style="display:none;margin-top:18px">
+      <h2>3D Gallery — CSS 3D Cube</h2>
+      <div class="stage card">
+        <div class="cube" id="cube">
+          <div class="face front">Fun</div>
+          <div class="face back">Learn</div>
+          <div class="face right">Play</div>
+          <div class="face left">Share</div>
+          <div class="face top">Smile</div>
+          <div class="face bottom">Grow</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+        <button class="btn" id="pauseSpin">Pause</button>
+        <button class="btn" id="download3D">Add Local 3D Model (glTF)</button>
+      </div>
+      <input type="file" id="modelFile" accept=".gltf,.glb" style="display:none">
+      <div id="modelHint" style="margin-top:8px;color:var(--muted);text-align:center">Tip: You can drop a small glTF/glb file to load (local preview not implemented — placeholder only).</div>
+    </div>
+
+  </main>
+
+  <footer>Save this file and open it via a local server (instructions in the panel). Have fun!</footer>
+
+  <script>
+    // --- Navigation ---
+    function showSection(id){document.querySelectorAll('.section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block'}
+
+    // --- Memory game ---
+    const symbols = ['🍎','🐶','🚗','🌟','🍓','⚽','🎵','🐱'];
+    let memoryState = {cards:[],first:null,second:null,lock:false,moves:0,matches:0}
+    const memoryElem = document.getElementById('memory');
+    const movesElem = document.getElementById('moves');
+
+    function startMemory(){
+      const deck = symbols.concat(symbols).sort(()=>Math.random()-0.5);
+      memoryState = {cards:deck.map((s,i)=>({sym:s,id:i,flipped:false,found:false})),first:null,second:null,lock:false,moves:0,matches:0}
+      renderMemory()
+    }
+    function renderMemory(){
+      memoryElem.innerHTML='';
+      memoryState.cards.forEach((c,idx)=>{
+        const d = document.createElement('div');d.className='card-tile'+(c.flipped||c.found? ' flipped':'');d.textContent=(c.flipped||c.found)?c.sym:'';d.onclick=()=>flipCard(idx);memoryElem.appendChild(d)
+      });movesElem.textContent=memoryState.moves
+    }
+    function flipCard(idx){if(memoryState.lock) return; const c=memoryState.cards[idx]; if(c.found||c.flipped) return; c.flipped=true; if(memoryState.first===null){memoryState.first=idx;renderMemory();return} memoryState.second=idx;memoryState.moves++;memoryState.lock=true;renderMemory();setTimeout(checkMatch,700)}
+    function checkMatch(){const a=memoryState.cards[memoryState.first],b=memoryState.cards[memoryState.second];if(a.sym===b.sym){a.found=b.found=true;memoryState.matches+=1}else{a.flipped=b.flipped=false}memoryState.first=memoryState.second=null;memoryState.lock=false;renderMemory();if(memoryState.matches===symbols.length){setTimeout(()=>alert('Great job! You matched all pairs!'),200)} }
+    document.getElementById('startMemory').addEventListener('click',startMemory);
+    startMemory();
+
+    // --- Alphabet carousel ---
+    const alphabet = [
+      ['A','Apple'],['B','Ball'],['C','Cat'],['D','Dog'],['E','Egg'],['F','Fish'],['G','Grapes'],['H','Hat']
+    ];
+    let letterIndex=0;const letterCard=document.getElementById('letterCard');
+    function showLetter(i){i=(i+alphabet.length)%alphabet.length;letterIndex=i;letterCard.querySelector('.big').textContent=alphabet[i][0];letterCard.querySelector('.word').textContent=alphabet[i][1]}
+    document.getElementById('prevLetter').addEventListener('click',()=>showLetter(letterIndex-1));
+    document.getElementById('nextLetter').addEventListener('click',()=>showLetter(letterIndex+1));
+    letterCard.addEventListener('click',()=>{const utter=new SpeechSynthesisUtterance(alphabet[letterIndex][0] + ' for ' + alphabet[letterIndex][1]);speechSynthesis.speak(utter)})
+    showLetter(0);
+
+    // --- 3D cube controls ---
+    const cube = document.getElementById('cube');let spinning=true;document.getElementById('pauseSpin').addEventListener('click',()=>{spinning=!spinning; if(spinning){cube.style.animation='spin 8s linear infinite';document.getElementById('pauseSpin').textContent='Pause'}else{cube.style.animation='none';document.getElementById('pauseSpin').textContent='Resume'}})
+
+    // --- Model file placeholder (demo only) ---
+    document.getElementById('download3D').addEventListener('click',()=>document.getElementById('modelFile').click())
+    document.getElementById('modelFile').addEventListener('change',e=>{
+      const f=e.target.files[0];if(!f){return}document.getElementById('modelHint').textContent='Selected: '+f.name + ' — (To embed a live 3D preview, replace the gallery with a local <model-viewer> or three.js viewer and load this file.)'
+    })
+
+    // --- Helpful key actions ---
+    window.addEventListener('keydown',e=>{if(e.key==='1') showSection('play'); if(e.key==='2') showSection('learn'); if(e.key==='3') showSection('gallery')})
+  </script>
+</body>
+</html>
